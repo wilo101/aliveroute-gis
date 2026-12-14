@@ -1,0 +1,16 @@
+services:
+  aliveroute:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      ALIVEROUTE_DB: /app/data/aliveroute.db
+    volumes:
+      - aliveroute-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  aliveroute-data:
