@@ -1,0 +1,15 @@
+{
+  "name": "aliveroute-api",
+  "version": "1.0.0",
+  "description": "AliveRoute GIS safest-route API — Node.js built-ins only (node:http + node:sqlite), zero dependencies",
+  "main": "src/server.js",
+  "private": true,
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "license": "MIT"
+}
