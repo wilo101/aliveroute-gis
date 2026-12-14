@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AliveRoute — IS.467 GIS Presentation</title>
+<style>
+:root{--bg:#FAF7F0;--ink:#14201A;--emerald:#0B7A55;--muted:#5b6b62;--card:#fff;--line:#e5ded0;--dark:#0a1510;--amber:#d97706;--red:#c2410c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#111;font-family:Arial,Helvetica,sans-serif;color:var(--ink);overflow:hidden}
+#wrap{position:fixed;inset:0;display:grid;place-items:center;background:#111}
+#stage{position:relative;width:1280px;height:720px;transform-origin:center center;background:var(--bg);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.slide{position:absolute;inset:0;padding:56px 72px 64px;display:none;flex-direction:column}
+.slide.active{display:flex;animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kicker{font-size:13px;letter-spacing:.28em;font-weight:700;color:var(--emerald);text-transform:uppercase}
+h1{font-size:118px;letter-spacing:-.04em;line-height:.95}
+h2{font-size:54px;letter-spacing:-.03em;line-height:1.05;margin:14px 0 8px;max-width:1000px}
+.rule{height:3px;background:var(--line);margin:20px 0 28px;position:relative}
+.rule:before{content:"";position:absolute;left:0;top:0;width:110px;height:3px;background:var(--emerald)}
+.foot{position:absolute;left:72px;right:72px;bottom:50px;display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.grid{display:grid;gap:18px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--emerald);border-radius:18px;padding:24px;box-shadow:0 10px 28px rgba(20,32,26,.07)}
+.card h3{font-size:24px;margin:12px 0 10px}
+.card p,.card li{font-size:17px;line-height:1.5;color:#33413a}
+.pill{display:inline-block;background:#e8f3ee;color:var(--emerald);font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px}
+.dark{background:var(--dark);color:#fff}
+.dark .foot{color:#b9c8bf}
+.bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,15,10,.92),rgba(5,15,10,.55) 60%,rgba(5,15,10,.25))}
+.rel{position:relative;z-index:2}
+.serif{font-family:Georgia,serif;font-style:italic}
+.title-sub{font-size:34px;margin:26px 0 14px}
+.title-p{font-size:21px;line-height:1.5;max-width:760px;color:#e6efe9}
+.meta{margin-top:auto;border-top:1px solid rgba(255,255,255,.35);padding-top:22px;display:flex;justify-content:space-between;gap:30px;font-size:17px;line-height:1.6}
+.links{display:flex;gap:14px;margin-top:28px}
+.btn{display:inline-block;background:var(--emerald);color:#fff;text-decoration:none;font-weight:700;padding:15px 24px;border-radius:999px;font-size:17px}
+.btn.ghost{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.5)}
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:76px 340px 1fr;gap:22px;align-items:center;padding:18px 4px;border-bottom:2px solid var(--line)}
+.row b.num{font-size:34px;color:var(--emerald)}
+.row h3{font-size:23px}.row p{font-size:18px;line-height:1.45;color:#33413a}
+.bigstat{background:var(--emerald);color:#fff;border-radius:20px;padding:28px 34px;display:flex;align-items:center;gap:34px;margin-top:22px}
+.bigstat b{font-size:72px;letter-spacing:-.03em}
+.bigstat p{font-size:21px;line-height:1.45}
+.darkband{background:var(--ink);color:#fff;border-radius:18px;padding:24px 28px;font-size:24px;line-height:1.4;margin-top:22px}
+.arrow{align-self:center;font-size:34px;color:var(--emerald);font-weight:700}
+.flow{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr 28px 1fr;gap:8px;align-items:stretch}
+.arch{display:grid;grid-template-columns:1fr 28px 1fr 28px 1fr;gap:8px}
+ul{padding-left:20px}
+li{margin:7px 0}
+.formula{background:#fff;border:1px solid var(--line);border-radius:22px;padding:36px;text-align:center;box-shadow:0 12px 30px rgba(20,32,26,.08)}
+.formula .eq{font-size:52px;font-weight:700;letter-spacing:-.02em;margin:18px 0 10px}
+.formula p{font-size:18px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 10px 28px rgba(20,32,26,.07)}
+td,th{padding:9px 16px;text-align:left;font-size:17px;line-height:1.35;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#e8f3ee;color:var(--emerald);white-space:nowrap}
+.shot{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.shot img{max-width:100%;max-height:100%;border-radius:18px;border:6px solid #fff;box-shadow:0 24px 60px rgba(0,0,0,.45);object-fit:contain}
+.caption{font-size:16px;color:#cfe0d5;margin-top:16px}
+.timeline{display:flex;flex-direction:column}
+.trow{display:grid;grid-template-columns:110px 320px 1fr;gap:24px;align-items:center;padding:17px 4px;border-bottom:2px solid var(--line)}
+.trow h3{font-size:23px}.trow p{font-size:18px;color:#33413a}
+.stats{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:18px;margin-bottom:20px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 22px}
+.stat b{font-size:48px;color:var(--emerald);letter-spacing:-.03em}
+.stat p{font-size:17px;color:var(--muted);margin-top:6px}
+.pass{background:#e8f3ee;color:var(--emerald);font-weight:700;border-radius:999px;padding:5px 12px;font-size:13px;white-space:nowrap}
+.closing-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+.ccard{background:rgba(10,25,18,.78);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:20px}
+.ccard h3{color:#5ee0ae;font-size:19px;margin-bottom:8px}
+.ccard p{font-size:16px;line-height:1.45;color:#e6efe9}
+.qr{width:104px;height:104px;background:#fff;padding:8px;border-radius:12px}
+#hud{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px 16px;color:#fff;font-size:14px;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+#progress{flex:1;height:5px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+#bar{height:100%;background:#22c07f;width:6.66%;transition:width .3s}
+.hudbtn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px}
+#notes{position:fixed;left:24px;right:24px;bottom:58px;z-index:30;background:rgba(10,20,15,.96);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:20px 24px;font-size:19px;line-height:1.7;display:none;direction:rtl;text-align:right}
+#notes.show{display:block}
+#notes b{color:#5ee0ae}
+@media print{
+ body{overflow:visible;background:#fff}
+ #wrap{position:static;display:block}
+ #stage{transform:none!important;width:auto;height:auto;box-shadow:none;overflow:visible}
+ .slide{display:flex!important;position:relative;width:1280px;height:720px;page-break-after:always;animation:none}
+ #hud,#notes{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="wrap"><main id="stage">
+
+<section class="slide dark" data-notes="افتح بالجملة دي: كل الخرائط بتجاوب على سؤال أسرع طريق إيه، مشروعنا بيجاوب على سؤال الطريق اللي يوصلك سليم إيه. عرّف الفريق والمشرفين بسرعة وادخل على المشكلة.">
+<img class="bgimg" src="img/03_safest_vs_shortest.jpg" alt="AliveRoute map">
+<div class="shade"></div>
+<div class="rel" style="display:flex;flex-direction:column;height:100%">
+<div class="kicker" style="color:#5ee0ae">IS.467 · Geographical Information Systems · MUST</div>
+<h1 style="margin-top:54px">AliveRoute</h1>
+<div class="serif title-sub">“The shortest route is not always the safest route.”</div>
+<p class="title-p">A GIS-Based Multi-Risk Safest Route System for Pedestrians in Egyptian Cities</p>
+<div class="links"><a class="btn" href="https://wilo101.github.io/aliveroute-gis/" target="_blank">Try the live demo</a><a class="btn ghost" href="https://brown-gecko-686865.framer.app/" target="_blank">Framer page</a><a class="btn ghost" href="https://github.com/wilo101/aliveroute-gis" target="_blank">GitHub</a></div>
+<div class="meta"><div><b>Abdelrahman Walaa</b> (200023294) · <b>Ahmed Gamal Abdelnaser</b> (73777)<br><span style="color:#b9c8bf">Information Systems Department · College of Information Technology · Fall 2026-2027</span></div><div>Dr. Yasser Elhabibi<br>T.A. Mayar Adel</div></div>
+</div></section>
+
+<section class="slide" data-notes="احكي أربع قصص قصيرة: طالب الظهر، بنت بالليل، راجل كبير، كرسي متحرك. نفس الشارع خطر مختلف لكل واحد.">
+<div class="kicker">The problem</div><h2>The shortest route can be<br>the most dangerous one</h2><div class="rule"></div>
+<div class="grid g4">
+<div class="card"><span class="pill">14:00</span><h3>Student</h3><p>Unshaded avenues and extreme heat on the direct route.</p></div>
+<div class="card" style="border-top-color:#6d28d9"><span class="pill">23:00</span><h3>Woman</h3><p>The shortcut is a dark, deserted alley.</p></div>
+<div class="card" style="border-top-color:var(--amber)"><span class="pill">Every day</span><h3>Elderly pedestrian</h3><p>Dangerous crossings, steep and broken streets.</p></div>
+<div class="card" style="border-top-color:var(--red)"><span class="pill">Every day</span><h3>Wheelchair user</h3><p>Stairs, missing ramps and a flooded underpass.</p></div>
+</div>
+<div class="darkband">Today’s maps ignore all of this — they optimise distance only, for an imaginary average person.</div>
+<div class="foot"><span>AliveRoute · IS.467 GIS</span><span>2</span></div></section>
+
+<section class="slide" data-notes="امشِ على الأهداف بسرعة، وركّز على كلمات GIS: layers, weighted overlay, network analysis.">
+<div class="kicker">Objectives</div><h2>What AliveRoute must do</h2><div class="rule"></div>
+<div class="rows">
+<div class="row"><b class="num">01</b><h3>Spatial network model</h3><p>18 places, 30 streets around MUST / 6th of October — six risk attributes per street.</p></div>
+<div class="row"><b class="num">02</b><h3>Weighted-overlay risk model</h3><p>Weights change with profile, hour and rain → a live Risk Score, 0–100.</p></div>
+<div class="row"><b class="num">03</b><h3>Network analysis</h3><p>Dijkstra over risk-weighted distance; safest vs shortest, side by side.</p></div>
+<div class="row"><b class="num">04</b><h3>GIS visualisation</h3><p>Toggleable heat / darkness / accident / flood / safe-place layers, street inspector.</p></div>
+<div class="row"><b class="num">05</b><h3>Explainable + community-driven</h3><p>Why each street was avoided or chosen; hazard reports reroute live.</p></div>
+</div><div class="foot"><span>AliveRoute · IS.467 GIS</span><span>3</span></div></section>
+
+<section class="slide" data-notes="دي لحظة الـwow: نفس البداية والنهاية، الطريق بيتغير حسب البروفايل والوقت.">
+<div class="kicker">Proposed solution</div><h2 style="font-size:46px">Same journey. Different person. Different route.</h2><div class="rule" style="margin:14px 0 20px"></div>
+<div class="flow">
+<div class="card"><span class="pill">1 · Who + when</span><p style="margin-top:14px">Profile, time slider and rain toggle set the layer weights.</p></div><div class="arrow">›</div>
+<div class="card"><span class="pill">2 · Risk layers</span><p style="margin-top:14px">Heat, darkness, accidents, flood, emptiness, accessibility — scored per street.</p></div><div class="arrow">›</div>
+<div class="card"><span class="pill">3 · Weighted overlay</span><p style="margin-top:14px">Layers combine into one live Risk Score for every street segment.</p></div><div class="arrow">›</div>
+<div class="card"><span class="pill">4 · Safest path</span><p style="margin-top:14px">Dijkstra minimises risk-weighted distance; explanation lists avoided dangers.</p></div>
+</div>
+<div class="bigstat" style="padding:20px 30px"><b style="font-size:56px">≈ 50%</b><p><b>lower risk on our demo journey</b><br>for a few hundred extra metres — the system shows the trade-off honestly.</p></div>
+<div class="foot"><span>AliveRoute · IS.467 GIS</span><span>4</span></div></section>
+
+<section class="slide" data-notes="كن صريح في الـweakness: البيانات demo. الصراحة هنا نقطة قوة قدام الدكتور.">
+<div class="kicker">Proposed solution · SWOT</div><h2>SWOT analysis</h2><div class="rule"></div>
+<div class="grid g2">
+<div class="card"><h3 style="color:var(--emerald)">Strengths</h3><p>A new question no map app answers · real GIS analysis (overlay + network) · explainable decisions · works in any browser</p></div>
+<div class="card" style="border-top-color:var(--red)"><h3 style="color:var(--red)">Weaknesses</h3><p>Prototype risk values are demo data · study area limited to one district · weights need field calibration</p></div>
+<div class="card" style="border-top-color:var(--amber)"><h3 style="color:var(--amber)">Opportunities</h3><p>Municipality + weather and sensor data feeds · university / city safety partnerships · accessibility services</p></div>
+<div class="card" style="border-top-color:#6d28d9"><h3 style="color:#6d28d9">Threats</h3><p>Data quality and update cost · user trust if a “safe” street feels unsafe · big map platforms copying the feature</p></div>
+</div><div class="foot"><span>AliveRoute · IS.467 GIS</span><span>5</span></div></section>
+
+<section class="slide" data-notes="اربط كل عامل بمصر: سلامة المرأة، الحر، المطر والغرق، انتشار الموبايل.">
+<div class="kicker">Proposed solution · PEST</div><h2>PEST analysis</h2><div class="rule"></div>
+<div class="grid g2">
+<div class="card"><h3 style="color:var(--emerald)">Political</h3><p>Pedestrian safety, women’s safety and accessibility are public-policy priorities; cities need evidence for lighting and pavement budgets.</p></div>
+<div class="card" style="border-top-color:var(--amber)"><h3 style="color:var(--amber)">Economic</h3><p>A low-cost software layer over existing map data; value for universities, malls and employers protecting people on foot.</p></div>
+<div class="card" style="border-top-color:#6d28d9"><h3 style="color:#6d28d9">Social</h3><p>Protects women at night, the elderly, children and wheelchair users; community hazard reporting builds participation.</p></div>
+<div class="card" style="border-top-color:var(--red)"><h3 style="color:var(--red)">Technological</h3><p>OpenStreetMap + Leaflet today; tomorrow: weather APIs, IoT light/heat sensors, crowdsourced reports, mobile GPS.</p></div>
+</div><div class="foot"><span>AliveRoute · IS.467 GIS</span><span>6</span></div></section>
+
+<section class="slide" data-notes="اشرح من الشمال لليمين: واجهة على GitHub Pages، باك إند Node.js بـREST API وSQLite بيقدم GeoJSON، ومحرك تحليل GIS. لو الـAPI مش متاح الموقع بيشتغل offline بنفس المنطق. بلاغات المستخدمين بترجع تحدّث البيانات.">
+<div class="kicker">System architecture</div><h2>Frontend, API and GIS engine —<br>one live loop</h2><div class="rule"></div>
+<div class="arch">
+<div class="card"><span class="pill">Frontend</span><h3>GitHub Pages</h3><ul><li>Leaflet web map — serving maps on the web (Ch. 8)</li><li>Profile / time / rain controls</li><li>Safest vs shortest + explanation</li><li>“API connected” or offline demo mode</li></ul></div><div class="arrow">›</div>
+<div class="card"><span class="pill">Backend API</span><h3>Node.js · SQLite</h3><ul><li>Zero-dependency Node 24 REST API</li><li>GeoJSON: /api/places · /api/streets</li><li>POST /api/route · /api/hazards · /api/stats</li><li>SQLite hazard persistence + validation</li></ul></div><div class="arrow">›</div>
+<div class="card"><span class="pill">GIS analysis engine</span><h3>Heywood Ch. 6–7</h3><ul><li>Reclassification to a common 0–10 scale</li><li>Map overlay / index model</li><li>Network analysis: Dijkstra, risk impedance</li><li>400 m hazard buffering + explanation</li></ul></div>
+</div>
+<div class="darkband" style="font-size:19px"><b>Feedback loop:</b> a hazard report is saved by the API, buffers nearby street risk, and the route is recalculated instantly. The API deploys separately (Docker); Pages serves the frontend.</div>
+<div class="foot"><span>AliveRoute · IS.467 GIS</span><span>7</span></div></section>
+
+<section class="slide" data-notes="الـuse cases على الشمال والـentities على اليمين. أكّد إن كل شارع له ست درجات خطورة.">
+<div class="kicker">Analysis phase</div><h2>Use cases and data model</h2><div class="rule"></div>
+<div class="grid" style="grid-template-columns:1.05fr .95fr;align-items:stretch">
+<div style="display:flex;flex-direction:column;gap:14px">
+<div class="card" style="padding:19px 22px"><p><b>Pedestrian</b> — choose profile, time, origin, destination → safest route + explanation.</p></div>
+<div class="card" style="padding:19px 22px"><p><b>Pedestrian</b> — toggle GIS layers, inspect any street’s six risk scores.</p></div>
+<div class="card" style="padding:19px 22px"><p><b>Citizen</b> — report a hazard on the map → nearby risk rises, route moves.</p></div>
+<div class="card" style="padding:19px 22px"><p><b>Admin (future)</b> — validate reports, update layer data, calibrate weights.</p></div>
+</div>
+<div style="background:var(--ink);color:#d9f2e4;border-radius:18px;padding:26px;font-family:Consolas,monospace;font-size:16px;line-height:1.65">
+<div style="color:#5ee0ae;font-family:Arial;font-weight:700;letter-spacing:.15em;font-size:13px;margin-bottom:14px">DATA MODEL · ERD (SIMPLIFIED)</div>
+<b style="color:#fff">PLACE</b><br>&nbsp;&nbsp;id, name, lat, lng, safe_type<br><br>
+<b style="color:#fff">STREET_SEGMENT</b><br>&nbsp;&nbsp;id, from_place, to_place, name,<br>&nbsp;&nbsp;heat, dark, accident, flood, empty, access<br><br>
+<b style="color:#fff">PROFILE</b><br>&nbsp;&nbsp;id, label, speed, w_heat, w_dark,<br>&nbsp;&nbsp;w_acc, w_flood, w_empty, w_access<br><br>
+<b style="color:#fff">HAZARD_REPORT</b><br>&nbsp;&nbsp;id, lat, lng, type, time<br><br>
+<b style="color:#fff">ROUTE</b><br>&nbsp;&nbsp;segments, distance, minutes, Risk Score
+</div></div>
+<div class="foot"><span>AliveRoute · IS.467 GIS</span><span>8</span></div></section>
+
+<section class="slide" data-notes="اكتب المعادلة واشرحها بمثال: وزن الضلمة عند البنت بالليل أعلى بكتير من وزنها عند الطالب الظهر.">
+<div class="kicker">Design phase</div><h2>The risk model: map algebra <span class="serif" style="font-size:24px;color:var(--muted)">(Heywood Ch. 6–7)</span></h2><div class="rule"></div>
+<div class="formula"><span class="pill">Reclassification + map overlay → index model</span><div class="eq">Risk Score = 10 × Σ(wᵢ × layerᵢ) ÷ Σwᵢ</div><p>weighted linear summation — every factor reclassified to a common 0–10 scale</p></div>
+<div class="grid g3" style="margin-top:20px">
+<div class="card"><h3 style="color:var(--emerald)">Time-aware layers</h3><p>Heat peaks at 13:00 · darkness peaks at midnight · rain multiplies flood risk.</p></div>
+<div class="card"><h3 style="color:var(--emerald)">Network impedance</h3><p>distance × (1 + 9 × (risk/100)²) — dangerous metres cost far more than safe metres (Ch. 6).</p></div>
+<div class="card"><h3 style="color:var(--emerald)">Dynamic model (Ch. 7)</h3><p>Weights change with profile, hour and rain — the same map produces different decisions.</p></div>
+</div><div class="foot"><span>AliveRoute · IS.467 GIS</span><span>9</span></div></section>
+
+<section class="slide" data-notes="السلايد دي بتربط المشروع بالمادة فصل فصل. ركّز على 6 و7 و8 واذكر 10 و12 بصراحة.">
+<div class="kicker">Course concepts applied</div><h2>AliveRoute through the course book</h2><div class="rule"></div>
+<table>
+<tr><th>Ch. 1–3</th><td><b>GIS &amp; spatial data</b></td><td>Vector model: points = places, lines = streets, areas = risk zones; attribute data per segment</td></tr>
+<tr><th>Ch. 4–5</th><td><b>Database, input &amp; editing</b></td><td>Place / street / profile / hazard tables in SQLite via the API; report-a-hazard edits data live</td></tr>
+<tr><th>Ch. 6</th><td><b>Data analysis</b></td><td>Reclassification · buffering · map overlay · spatial interpolation · network analysis</td></tr>
+<tr><th>Ch. 7</th><td><b>Analytical modelling</b></td><td>Index model by weighted linear summation; dynamic model — weights change with profile, hour, rain</td></tr>
+<tr><th>Ch. 8</th><td><b>Output &amp; decisions</b></td><td>Serving maps on the web; safest-vs-shortest comparison as a decision-support tool</td></tr>
+<tr><th>Ch. 10</th><td><b>Data quality</b></td><td>Demo risk data: accuracy / completeness limits stated honestly; future municipal + sensor data</td></tr>
+<tr><th>Ch. 12</th><td><b>Project management</b></td><td>Prototyping within the SDLC: analysis → design → implementation → testing → presentation</td></tr>
+</table>
+<p class="serif" style="margin-top:16px;color:var(--muted)">Heywood, Cornelius &amp; Carver — An Introduction to Geographical Information Systems, 4th edition.</p>
+<div class="foot"><span>AliveRoute · IS.467 GIS</span><span>10</span></div></section>
+
+<section class="slide dark" data-notes="دي سكرين شوت حقيقية من الموقع الشغال. أشّر على الطريق الأخضر والأحمر وبطاقات المقارنة، ومؤشر API connected / offline demo mode.">
+<div class="kicker" style="color:#5ee0ae">Implementation phase</div><h2 style="font-size:44px">The working system — main map and layers</h2>
+<div class="shot"><img src="img/01_main_map_layers.jpg" alt="AliveRoute main map"></div>
+<p class="caption">Real screenshot · Leaflet + OpenStreetMap · routes served by the Node API when connected, identical local routing offline.</p>
+<div class="foot"><span>AliveRoute · IS.467 GIS</span><span>11</span></div></section>
+
+<section class="slide dark" data-notes="البلاغ الأحمر رفع خطورة الشوارع القريبة والطريق اتحرك فورًا. دي الـdynamic web page المطلوبة.">
+<div class="kicker" style="color:#5ee0ae">Implementation phase</div><h2 style="font-size:44px">Darkness layer + community hazard report</h2>
+<div class="shot"><img src="img/05_darkness_heatmap_hazard.jpg" alt="Darkness layer and hazard report"></div>
+<p class="caption">Real screenshot · interpolated darkness surface; a reported hazard buffers nearby risk and reroutes live (saved via /api/hazards).</p>
+<div class="foot"><span>AliveRoute · IS.467 GIS</span><span>12</span></div></section>
+
+<section class="slide" data-notes="اتدرّب على التسلسل ده بالترتيب. لو النت وقع، السكرين شوتس في السلايدز اللي فاتت هي الخطة البديلة.">
+<div class="kicker">Live demo</div><h2>90 seconds that sell the project</h2><div class="rule"></div>
+<div class="timeline">
+<div class="trow"><span class="pill">0:00</span><h3>Student 14:00</h3><p>Safest route avoids the hot shortcut: risk 28 vs 55.</p></div>
+<div class="trow"><span class="pill">0:25</span><h3>Woman 23:00</h3><p>Same journey — the route jumps to lit, busy avenues.</p></div>
+<div class="trow"><span class="pill">0:50</span><h3>Rain ON + wheelchair</h3><p>Flooded, inaccessible streets are closed off.</p></div>
+<div class="trow"><span class="pill">1:10</span><h3>Report a hazard</h3><p>Click the map: nearby risk rises and the route moves live.</p></div>
+<div class="trow"><span class="pill">1:25</span><h3>Close</h3><p class="serif">“AliveRoute does not ask how fast. It asks how safe — for you, at this hour.”</p></div>
+</div>
+<div class="links"><a class="btn" href="https://wilo101.github.io/aliveroute-gis/" target="_blank">Open live demo</a></div>
+<div class="foot"><span>AliveRoute · IS.467 GIS</span><span>13</span></div></section>
+
+<section class="slide" data-notes="نوعين تيستس اتشغلوا فعليًا: 8 على منطق التوجيه و14 على الـBackend API. النتائج الكاملة في ملفات التيستس في الـrepo.">
+<div class="kicker">Verification, validation &amp; testing</div><h2 style="font-size:44px;margin:8px 0 4px">Automated tests, run for real</h2><div class="rule" style="margin:12px 0 16px"></div>
+<div class="stats" style="margin-bottom:14px">
+<div class="stat"><b>8 / 8</b><p>routing-logic tests passed</p></div>
+<div class="stat"><b>14 / 14</b><p>backend API tests passed</p></div>
+<div class="stat" style="background:var(--ink)"><p style="color:#fff;font-size:18px;line-height:1.5;margin:0"><b style="font-size:18px;color:#fff">Headless, end-to-end:</b> GeoJSON shape, validation 400s, hazard persistence in SQLite, CORS.</p></div>
+</div>
+<table>
+<tr><td><b>Profile change changes route</b></td><td>Student midday ≠ woman-at-night route</td><td><span class="pass">PASS</span></td></tr>
+<tr><td><b>Rain avoids flood underpass</b></td><td>Dry via underpass → rain reroutes via School Zone</td><td><span class="pass">PASS</span></td></tr>
+<tr><td><b>Wheelchair accessibility</b></td><td>0 inaccessible segments in wheelchair route</td><td><span class="pass">PASS</span></td></tr>
+<tr><td><b>Safest risk &lt; shortest risk</b></td><td>All 4 profiles (e.g. student 27.6 vs 55.1)</td><td><span class="pass">PASS</span></td></tr>
+<tr><td><b>Hazard report reroutes</b></td><td>Report on Hospital Road moves the safest route; saved in SQLite</td><td><span class="pass">PASS</span></td></tr>
+<tr><td><b>Network reachability</b></td><td>1,224 / 1,224 journeys reachable in rain at 20:00</td><td><span class="pass">PASS</span></td></tr>
+</table>
+<div class="foot"><span>AliveRoute · IS.467 GIS</span><span>14</span></div></section>
+
+<section class="slide dark" data-notes="اختم بصراحة الـdemo data وخطة المستقبل، وبعدين الجملة الأخيرة وسيبها ترن.">
+<img class="bgimg" src="img/03_safest_vs_shortest.jpg" alt="AliveRoute map">
+<div class="shade"></div>
+<div class="rel" style="display:flex;flex-direction:column;height:100%">
+<div class="kicker" style="color:#5ee0ae">Conclusion &amp; future work</div>
+<h2 style="font-size:58px">Maps should protect people,<br>not just direct them</h2>
+<div class="closing-cards">
+<div class="ccard"><h3>Proves the concept</h3><p>GIS layers + weighted overlay + network analysis = a safest route per person, per hour.</p></div>
+<div class="ccard"><h3>Full system, not a mockup</h3><p>Live web frontend on GitHub Pages + Node.js REST API, SQLite, GeoJSON endpoints.</p></div>
+<div class="ccard"><h3>Honest limitation</h3><p>Prototype risk values are demo data for the study area — not official measurements.</p></div>
+<div class="ccard"><h3>Future work</h3><p>Municipality + weather feeds, light/heat sensors, field calibration; mobile GPS, Arabic interface, city-wide network.</p></div>
+</div>
+<div style="display:flex;align-items:center;gap:26px;margin-top:auto">
+<img class="qr" src="img/qr.png" alt="QR to live demo">
+<div>
+<p class="serif" style="font-size:25px;line-height:1.4">“The shortest route is not always the safest route — AliveRoute finds the one that gets you home.”</p>
+<p style="margin-top:12px;color:#cfe0d5;font-size:15px">Abdelrahman Walaa (200023294) · Ahmed Gamal Abdelnaser (73777) · Dr. Yasser Elhabibi · T.A. Mayar Adel<br>
+Heywood, Cornelius &amp; Carver, 4th ed. (Ch. 6, 7, 8, 10, 12) · OpenStreetMap contributors · Leaflet 1.9.4 ·
+<a href="https://wilo101.github.io/aliveroute-gis/" target="_blank" style="color:#5ee0ae">Live demo</a> ·
+<a href="https://brown-gecko-686865.framer.app/" target="_blank" style="color:#5ee0ae">Framer</a> ·
+<a href="https://github.com/wilo101/aliveroute-gis" target="_blank" style="color:#5ee0ae">GitHub</a></p>
+</div></div></div></section>
+
+</main></div>
+<div id="notes"></div>
+<div id="hud">
+<button class="hudbtn" id="prev">‹ Prev</button>
+<div id="progress"><div id="bar"></div></div>
+<span id="counter">1 / 15</span>
+<button class="hudbtn" id="notesBtn">Notes (N)</button>
+<button class="hudbtn" id="fsBtn">Fullscreen</button>
+<button class="hudbtn" id="next">Next ›</button>
+</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let i=Math.min(14,Math.max(0,(parseInt(new URLSearchParams(location.search).get('slide')||'1',10)||1)-1));
+const bar=document.getElementById('bar'),counter=document.getElementById('counter'),notes=document.getElementById('notes');
+function show(n){i=Math.min(slides.length-1,Math.max(0,n));slides.forEach((s,k)=>s.classList.toggle('active',k===i));bar.style.width=((i+1)/slides.length*100)+'%';counter.textContent=(i+1)+' / '+slides.length;notes.innerHTML='<b>ملاحظات المتحدث — سلايد '+(i+1)+':</b><br>'+(slides[i].dataset.notes||'');history.replaceState(null,'','?slide='+(i+1));}
+function next(){show(i+1)} function prev(){show(i-1)}
+document.getElementById('next').onclick=e=>{e.stopPropagation();next()};
+document.getElementById('prev').onclick=e=>{e.stopPropagation();prev()};
+document.getElementById('notesBtn').onclick=e=>{e.stopPropagation();notes.classList.toggle('show')};
+document.getElementById('fsBtn').onclick=e=>{e.stopPropagation();document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
+document.getElementById('stage').addEventListener('click',e=>{if(e.target.closest('a,button'))return;next()});
+addEventListener('keydown',e=>{
+ if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();next()}
+ else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();prev()}
+ else if(e.key==='Home')show(0); else if(e.key==='End')show(slides.length-1);
+ else if(e.key.toLowerCase()==='n')notes.classList.toggle('show');
+ else if(e.key.toLowerCase()==='f')document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+});
+let tx=null;
+addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)(dx<0?next:prev)();tx=null},{passive:true});
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);document.getElementById('stage').style.transform='scale('+s+')'}
+addEventListener('resize',fit);fit();show(i);
+</script>
+</body>
+</html>
